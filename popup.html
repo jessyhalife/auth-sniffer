@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 12px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      width: 480px;
+      max-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #2d2d2d;
+      border-bottom: 1px solid #3e3e3e;
+      flex-shrink: 0;
+    }
+
+    .toolbar h1 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      flex: 1;
+    }
+
+    .toolbar span {
+      color: #666;
+      font-size: 11px;
+    }
+
+    .toolbar button {
+      background: #3c3c3c;
+      border: 1px solid #555;
+      border-radius: 3px;
+      color: #d4d4d4;
+      padding: 3px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #4a4a4a; }
+
+    #searchInput {
+      flex: 1;
+      background: #3c3c3c;
+      border: 1px solid #555;
+      border-radius: 3px;
+      color: #d4d4d4;
+      padding: 3px 8px;
+      font-size: 11px;
+      outline: none;
+      min-width: 0;
+    }
+    #searchInput:focus { border-color: #007acc; }
+    #searchInput::placeholder { color: #555; }
+
+    #refreshBtn { font-size: 13px; padding: 3px 8px; }
+    #refreshBtn.spinning { animation: spin 0.4s linear; }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    #entries {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: #555;
+      gap: 8px;
+      text-align: center;
+    }
+    .empty-state .icon { font-size: 28px; }
+
+    .entry {
+      border-bottom: 1px solid #2a2a2a;
+      padding: 8px 10px;
+    }
+    .entry:first-child { border-left: 2px solid #007acc; }
+
+    .entry-url {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      overflow: hidden;
+    }
+
+    .method {
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .method.GET    { background: #1a3a1a; color: #4ec94e; }
+    .method.POST   { background: #1a2a3a; color: #4e9ef4; }
+    .method.PUT    { background: #3a2a1a; color: #f4a84e; }
+    .method.DELETE { background: #3a1a1a; color: #f44e4e; }
+    .method.PATCH  { background: #2a1a3a; color: #c084fc; }
+
+    .url-text {
+      color: #9cdcfe;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .time {
+      color: #555;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .headers-list { display: flex; flex-direction: column; gap: 3px; }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #2a2a2a;
+      border-radius: 3px;
+      padding: 4px 8px;
+    }
+
+    .header-name {
+      color: #ce9178;
+      flex-shrink: 0;
+      min-width: 120px;
+      font-family: monospace;
+    }
+
+    .header-value {
+      color: #d4d4d4;
+      font-family: monospace;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #444;
+      border-radius: 3px;
+      color: #888;
+      padding: 2px 7px;
+      font-size: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #3c3c3c; color: #d4d4d4; }
+    .copy-btn.copied { color: #4ec94e; border-color: #4ec94e; }
+
+    .disclaimer {
+      padding: 6px 10px;
+      background: #1a1a1a;
+      border-top: 1px solid #2a2a2a;
+      color: #444;
+      font-size: 10px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .disclaimer span { color: #4ec94e; }
+
+    /* Toggles */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: #252525;
+      border-bottom: 1px solid #3e3e3e;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .filters-label {
+      color: #555;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 2px;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input[type="checkbox"] { display: none; }
+
+    .toggle-pill {
+      width: 28px;
+      height: 15px;
+      background: #3c3c3c;
+      border-radius: 8px;
+      position: relative;
+      transition: background 0.15s;
+      border: 1px solid #555;
+    }
+
+    .toggle-pill::after {
+      content: '';
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      background: #888;
+      border-radius: 50%;
+      top: 1px;
+      left: 1px;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle input:checked + .toggle-pill {
+      background: #0e4a0e;
+      border-color: #2a7a2a;
+    }
+
+    .toggle input:checked + .toggle-pill::after {
+      transform: translateX(13px);
+      background: #4ec94e;
+    }
+
+    .toggle-label {
+      font-size: 11px;
+      color: #888;
+      font-family: monospace;
+    }
+
+    .toggle input:checked ~ .toggle-label {
+      color: #d4d4d4;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>Auth Sniffer</h1>
+    <input type="text" id="searchInput" placeholder="Filter by URL…" autocomplete="off" spellcheck="false">
+    <span id="count">0 captures</span>
+    <button id="refreshBtn" title="Refresh">↻</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <div class="filters">
+    <span class="filters-label">Show</span>
+
+    <label class="toggle">
+      <input type="checkbox" id="toggle-authorization" checked>
+      <span class="toggle-pill"></span>
+      <span class="toggle-label">Authorization</span>
+    </label>
+
+    <label class="toggle">
+      <input type="checkbox" id="toggle-apikey" checked>
+      <span class="toggle-pill"></span>
+      <span class="toggle-label">API Keys</span>
+    </label>
+
+    <label class="toggle">
+      <input type="checkbox" id="toggle-tokens" checked>
+      <span class="toggle-pill"></span>
+      <span class="toggle-label">X-Tokens</span>
+    </label>
+
+    <label class="toggle">
+      <input type="checkbox" id="toggle-cookie">
+      <span class="toggle-pill"></span>
+      <span class="toggle-label">Cookie</span>
+    </label>
+  </div>
+
+  <div id="entries">
+    <div class="empty-state" id="emptyState">
+      <span class="icon">🕵️</span>
+      <span>Browse the site and auth headers will appear here</span>
+    </div>
+  </div>
+  <div class="disclaimer">
+    <span>🔒 Private &amp; safe.</span> Tokens are never stored or sent anywhere — they live in memory only and are cleared when the tab closes. Saves you from opening DevTools just to copy a token.
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

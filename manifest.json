@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Auth Sniffer",
+  "description": "Sniffs auth headers from network requests for quick copy-paste. No data is stored or transmitted — everything stays in memory and is cleared when the tab closes.",
+  "version": "1.0",
+  "devtools_page": "devtools.html",
+  "icons": {
+    "16":  "icons/icon16.png",
+    "32":  "icons/icon32.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auth Sniffer",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "32":  "icons/icon32.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*/*"
+  ]
+}

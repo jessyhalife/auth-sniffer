@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- KEY (gold) — smaller, top-left -->
+  <circle cx="28" cy="28" r="20" fill="none" stroke="#f4d03f" stroke-width="11"/>
+  <line x1="42" y1="42" x2="64" y2="64" stroke="#f4d03f" stroke-width="11" stroke-linecap="round"/>
+  <line x1="51" y1="51" x2="58" y2="44" stroke="#f4d03f" stroke-width="9" stroke-linecap="round"/>
+  <line x1="59" y1="59" x2="66" y2="52" stroke="#f4d03f" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- *** (red) — big, bottom -->
+  <text
+    x="64"
+    y="118"
+    font-family="monospace"
+    font-size="68"
+    font-weight="bold"
+    fill="#e74c3c"
+    text-anchor="middle"
+    letter-spacing="-4"
+  >***</text>
+</svg>
